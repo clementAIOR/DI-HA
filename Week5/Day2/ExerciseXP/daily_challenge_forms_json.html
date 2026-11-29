@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Challenge — HTML Forms &amp; JSON Mario</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 36px 16px 60px; background: #f5f7fc; color: #192638; line-height: 1.55; }
+    main { max-width: 920px; margin: auto; }
+    header { margin-bottom: 26px; }
+    .eyebrow { color: #4757bc; font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: .09em; }
+    h1 { margin: 8px 0 8px; font-size: clamp(1.75rem, 4vw, 2.3rem); line-height: 1.2; }
+    h2 { font-size: 1.27rem; margin: 0 0 8px; }
+    h3 { margin: 20px 0 8px; font-size: 1rem; }
+    p { margin: 8px 0 12px; }
+    .muted { color: #586779; }
+    .card { background: #fff; border: 1px solid #e0e6f0; border-radius: 16px; padding: 24px; margin: 18px 0; box-shadow: 0 4px 20px rgba(20, 40, 90, .04); }
+    .number { display: inline-block; background: #e8eeff; color: #3041a9; border-radius: 99px; padding: 3px 11px; margin-bottom: 12px; font-size: 12px; font-weight: 750; }
+    .form-grid { display: grid; gap: 14px; max-width: 460px; margin-top: 18px; }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+    input[type="text"], textarea { width: 100%; border: 1px solid #bcc8d7; border-radius: 8px; padding: 11px; font: inherit; background: white; }
+    textarea { min-height: 118px; resize: vertical; }
+    input[type="submit"], button { cursor: pointer; border: 0; border-radius: 9px; background: #3047b5; color: white; padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 700; }
+    input[type="submit"]:hover, button:hover { background: #23338b; }
+    button.secondary { color: #3047b5; background: #e8eeff; }
+    button.secondary:hover { background: #d9e1ff; }
+    .answer { border-left: 3px solid #6677d8; background: #f4f6ff; border-radius: 0 8px 8px 0; padding: 10px 14px; margin-top: 18px; font-size: 14px; }
+    .answer strong { color: #273a95; }
+    code { background: #edf1f8; padding: 1px 4px; border-radius: 4px; }
+    pre { background: #101827; color: #e7efff; border-radius: 12px; padding: 18px; overflow-x: auto; font-size: 13px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre code { background: none; color: inherit; padding: 0; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+    .note { padding: 14px; background: #fff8e9; border: 1px solid #f1ddb0; border-radius: 10px; margin: 20px 0; font-size: 14px; }
+    .notice { font-size: 13px; margin-top: 10px; }
+    .notice.error { color: #9b3e19; }
+    .result { display: none; margin-top: 16px; }
+    .result.visible { display: block; }
+    .scroll { overflow-x: auto; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 700; }
+    footer { font-size: 13px; margin-top: 22px; text-align: center; color: #627084; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="eyebrow">JavaScript exercises · Complete solution</span>
+    <h1>HTML Forms &amp; JSON Mario</h1>
+    <p class="muted">Three exercises based on the assignment: GET form, POST form and JSON serialization. The forms use the exact HTTP methods requested.</p>
+  </header>
+
+  <div id="protocolNote" class="note" role="status" hidden></div>
+
+  <section class="card" id="exercise1">
+    <span class="number">Exercise 1</span>
+    <h2>HTML Form — GET method</h2>
+    <p class="muted">Enter a name and a comment, then click <strong>Send</strong>.</p>
+    <form method="GET" action="" class="form-grid">
+      <div>
+        <label for="getName">Name</label>
+        <input id="getName" type="text" name="name" value="John" required>
+      </div>
+      <div>
+        <label for="getComments">Comments</label>
+        <textarea id="getComments" name="comments" required>Hello this is a comment</textarea>
+      </div>
+      <div><input type="submit" value="Send"></div>
+    </form>
+    <div class="answer"><strong>Answer:</strong> GET form data appears in the <strong>URL query string</strong> after the <code>?</code> symbol, for example <code>?name=John&amp;comments=Hello+this+is+a+comment</code>. You can also inspect it in DevTools → Network → request details.</div>
+    <div id="getResult" class="result" aria-live="polite">
+      <h3>Values received from the URL</h3>
+      <pre id="getOutput"></pre>
+    </div>
+  </section>
+
+  <section class="card" id="exercise2">
+    <span class="number">Exercise 2</span>
+    <h2>HTML Form — POST method</h2>
+    <p class="muted">Same fields as Exercise 1, now using <code>method="POST"</code>.</p>
+    <form method="POST" action="" class="form-grid" id="postForm">
+      <div>
+        <label for="postName">Name</label>
+        <input id="postName" type="text" name="name" value="John" required>
+      </div>
+      <div>
+        <label for="postComments">Comments</label>
+        <textarea id="postComments" name="comments" required>Hello this is a comment</textarea>
+      </div>
+      <div><input type="submit" value="Send"></div>
+    </form>
+    <div class="answer"><strong>Answer:</strong> POST form data is sent in the <strong>HTTP request body</strong>, not appended to the URL. In browser DevTools, open <strong>Network → the POST request → Payload</strong> (sometimes called <em>Form Data</em>).</div>
+    <p class="muted notice" id="postNotice">Tip: The included Node.js server handles actual POST requests. Open the file directly only to preview the form.</p>
+    <div id="postPreview" class="result" aria-live="polite">
+      <h3>Offline preview of the POST body</h3>
+      <pre id="postOutput"></pre>
+      <p class="muted">This is a local illustration, not a real HTTP POST. To submit an actual POST and inspect it in Network, run the accompanying server file.</p>
+    </div>
+  </section>
+
+  <section class="card" id="exercise3">
+    <span class="number">Exercise 3</span>
+    <h2>JSON Mario</h2>
+    <p class="muted">Convert the original JavaScript object to JSON, pretty-print it, and inspect the result in DevTools.</p>
+    <div class="actions">
+      <button type="button" id="minifyBtn">1. Convert to JSON</button>
+      <button type="button" id="prettyBtn">2. Pretty-print JSON</button>
+      <button type="button" class="secondary" id="debugBtn">3. Inspect in debugger</button>
+    </div>
+    <pre id="jsonOutput" aria-live="polite">Click a button to generate JSON.</pre>
+    <div class="answer"><strong>Answer:</strong> <code>JSON.stringify(marioGame)</code> converts the JavaScript object into a <strong>JSON string</strong>. Its nested <code>characters</code> objects are preserved as nested JSON objects. <code>JSON.stringify(marioGame, null, 2)</code> adds indentation for readability.</div>
+    <details>
+      <summary>Show the JavaScript code</summary>
+      <pre><code id="sourceCode"></code></pre>
+    </details>
+    <p class="muted notice">To inspect with a breakpoint: open DevTools (F12 or Option + Command + I), select <strong>Sources</strong>, then click “Inspect in debugger”. Execution pauses at <code>debugger;</code> when DevTools are open. Inspect <code>marioGame</code>, <code>jsonString</code> and <code>parsedBack</code> under Scope or in the Console.</p>
+  </section>
+  <footer>Standalone HTML file. No dependencies. The optional server enables actual HTTP POST submissions.</footer>
+</main>
+
+<script>
+  "use strict";
+
+  // Exercise 1 — display GET parameters, which the browser puts in the URL.
+  const query = new URLSearchParams(window.location.search);
+  if (query.has("name") || query.has("comments")) {
+    document.getElementById("getResult").classList.add("visible");
+    document.getElementById("getOutput").textContent =
+      `Name: ${query.get("name") ?? ""}\nComments: ${query.get("comments") ?? ""}`;
+    if (query.has("name")) document.getElementById("getName").value = query.get("name");
+    if (query.has("comments")) document.getElementById("getComments").value = query.get("comments");
+  }
+
+  // Exercise 2 — the HTML form already has method="POST".
+  // Direct file:// pages cannot act as HTTP servers. Preview the body locally
+  // in that case, without misrepresenting it as an HTTP request.
+  if (window.location.protocol === "file:") {
+    const note = document.getElementById("protocolNote");
+    note.hidden = false;
+    note.textContent = "You opened the file directly. GET works here. POST needs a server to send an actual HTTP request; this page will show a clearly labeled local POST preview instead.";
+    document.getElementById("postForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const params = new URLSearchParams(new FormData(event.currentTarget));
+      document.getElementById("postOutput").textContent = params.toString();
+      document.getElementById("postPreview").classList.add("visible");
+    });
+  } else {
+    document.getElementById("postNotice").textContent =
+      "Click Send, then inspect the HTTP POST request in DevTools → Network → Payload.";
+  }
+
+  // Exercise 3 — the source object from the assignment.
+  const marioGame = {
+    detail: "An amazing game!",
+    characters: {
+      mario: {
+        description: "Small and jumpy. Likes princesses.",
+        height: 10,
+        weight: 3,
+        speed: 12
+      },
+      bowser: {
+        description: "Big and green, Hates princesses.",
+        height: 16,
+        weight: 6,
+        speed: 4
+      },
+      princessPeach: {
+        description: "Beautiful princess.",
+        height: 12,
+        weight: 2,
+        speed: 2
+      }
+    }
+  };
+
+  function showJSON(pretty) {
+    const jsonString = JSON.stringify(marioGame, null, pretty ? 2 : 0);
+    document.getElementById("jsonOutput").textContent = jsonString;
+    console.log(pretty ? "Pretty JSON:" : "JSON:", jsonString);
+  }
+
+  function inspectMario() {
+    const jsonString = JSON.stringify(marioGame, null, 2);
+    const parsedBack = JSON.parse(jsonString);
+    document.getElementById("jsonOutput").textContent = jsonString;
+    debugger; // Open DevTools first to pause here.
+    console.log("Parsed back to JS:", parsedBack);
+  }
+
+  document.getElementById("minifyBtn").addEventListener("click", () => showJSON(false));
+  document.getElementById("prettyBtn").addEventListener("click", () => showJSON(true));
+  document.getElementById("debugBtn").addEventListener("click", inspectMario);
+
+  document.getElementById("sourceCode").textContent =
+    `const jsonString = JSON.stringify(marioGame);\n` +
+    `const prettyJson = JSON.stringify(marioGame, null, 2);\n` +
+    `const parsedBack = JSON.parse(jsonString);\n` +
+    `console.log(jsonString);\nconsole.log(prettyJson);\nconsole.log(parsedBack);\n` +
+    `debugger; // Pause when DevTools are open`;
+</script>
+</body>
+</html>
