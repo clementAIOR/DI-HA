@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exercise 6 — Challenges — JavaScript OOP</title>
+  <style>:root { color-scheme:light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; --ink:#1c2431; --muted:#536071; --line:#dce2eb; --accent:#2a55d4; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:#f4f6fb; }
+main { width:min(900px,calc(100% - 36px)); margin:42px auto; }
+header { border-bottom:1px solid var(--line); margin-bottom:22px; padding-bottom:18px; }
+h1 { font-size:clamp(1.6rem,3vw,2.25rem); margin:10px 0 7px; letter-spacing:-.03em; }
+.kicker { text-transform:uppercase; letter-spacing:.12em; font-size:.72rem; color:var(--accent); font-weight:700; }
+p, li { line-height:1.6; }
+.sub { color:var(--muted); margin:0; }
+section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:16px; }
+h2 { font-size:1.03rem; margin:0 0 10px; }
+pre { background:#111722; color:#edf2ff; padding:18px; border-radius:8px; overflow:auto; tab-size:4; line-height:1.55; white-space:pre; font-size:.84rem; }
+#output { white-space:pre-wrap; min-height:44px; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px; }
+button { background:var(--accent); color:white; border:0; border-radius:8px; padding:10px 15px; font:inherit; cursor:pointer; }
+button.secondary { background:#e9eefb; color:#173b98; }
+button:focus-visible { outline:3px solid #98b2ff; outline-offset:3px; }
+.note { color:var(--muted); font-size:.9rem; }
+footer { color:#606b7b; margin:25px 0; font-size:.85rem; }
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="kicker">JavaScript · Object methods, destructuring & classes</div>
+      <h1>Exercise 6 — Challenges</h1>
+      <p class="sub">Equality, object references and class inheritance · Independent assignment, not combined with other exercises.</p>
+    </header>
+    <section aria-labelledby="strategy-title">
+      <h2 id="strategy-title">Coding strategy — why this approach?</h2>
+      <p>`===` checks object identity, not identical-looking contents. Assigning an object to another variable creates an alias, which is why modifying `object1` changes what `object2` and `object3` observe. `Mammal extends Animal` inherits its constructor and adds the `sound()` method.</p>
+    </section>
+    <section aria-labelledby="output-title">
+      <h2 id="output-title">Live console output</h2>
+      <pre id="output" aria-live="polite"></pre>
+      <p class="note">Output is also printed to Chrome DevTools → Console. Refresh to run the exercise again.</p>
+    </section>
+    <section aria-labelledby="source-title">
+      <h2 id="source-title">Complete, explained JavaScript code</h2>
+      <div class="actions">
+        <button id="download" type="button">Download solution.js</button>
+        <button id="copy" type="button" class="secondary">Copy JavaScript</button>
+      </div>
+      <pre><code id="source-code"></code></pre>
+    </section>
+    <footer>Standalone HTML · Works offline · Comments describe the strategy, syntax and expected result.</footer>
+  </main>
+<script>
+    // Browser-only display helper: capture console.log and also show the output on the page.
+    // The exercise solution itself still uses the real console.log API.
+    window.__originalConsoleLog = console.log.bind(console);
+    console.log = (...values) => {
+      window.__originalConsoleLog(...values);
+      const text = values.map(value => {
+        if (typeof value === 'string') return value;
+        try { return JSON.stringify(value); } catch { return String(value); }
+      }).join(' ');
+      document.getElementById('output').textContent += text + '\n';
+    };
+</script>
+<script id="exercise-script">
+// EXERCISE 6 — CHALLENGES
+// PART A — Predict true or false for strict equality comparisons.
+
+console.log('[2] === [2]:', [2] === [2]); // false
+console.log('{} === {}:', {} === {});    // false
+
+// WHY BOTH ARE FALSE:
+// Arrays and objects are compared by identity (same object reference),
+// not by whether their contents look the same.
+// Each array or object literal above creates a distinct object.
+
+// If two variables point to exactly the same array, strict equality IS true:
+const sameArray = [2];
+const aliasOfArray = sameArray;
+console.log('Same reference:', sameArray === aliasOfArray); // true
+
+// PART B — Value of the 'number' property of each object.
+const object1 = { number: 5 };
+const object2 = object1;            // Same reference as object1.
+const object3 = object2;            // Same reference again.
+const object4 = { number: 5 };     // Separate object, not an alias.
+
+object1.number = 4;
+
+console.log('object2.number:', object2.number); // 4
+console.log('object3.number:', object3.number); // 4
+console.log('object4.number:', object4.number); // 5
+
+// WHY:
+// object1, object2 and object3 point to the same object.
+// object4 is an independently created object, so it is unchanged.
+
+// PART C — Create an Animal class with name, type, and color.
+class Animal {
+    constructor(name, type, color) {
+        // Each new Animal instance has its own three properties.
+        this.name = name;
+        this.type = type;
+        this.color = color;
+    }
+}
+
+// Create a Mammal subclass: 'extends' enables inheritance from Animal.
+class Mammal extends Animal {
+    // We do not need a second constructor here because JavaScript
+    // automatically uses the inherited constructor from Animal.
+    sound(animalSound) {
+        // 'this' refers to the specific Mammal instance calling sound().
+        // Return a string so the caller can choose to display or reuse it.
+        return `${animalSound} I'm a ${this.type}, named ${this.name} and I'm ${this.color}`;
+    }
+}
+
+// Create farmerCow and call its sound method.
+const farmerCow = new Mammal('Lily', 'cow', 'brown and white');
+console.log(farmerCow.sound('Moooo'));
+// EXPECTED OUTPUT:
+// Moooo I'm a cow, named Lily and I'm brown and white
+
+</script>
+<script>
+    (() => {
+      // Restore the original console.log, limiting our output capture to this exercise.
+      console.log = window.__originalConsoleLog;
+      const source = document.getElementById('exercise-script').textContent.trimStart();
+      document.getElementById('source-code').textContent = source;
+      document.getElementById('download').addEventListener('click', () => {
+        const file = new Blob([source], { type:'text/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(file);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'solution.js';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      document.getElementById('copy').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(source);
+          document.getElementById('copy').textContent = 'Copied!';
+        } catch (err) {
+          // Clipboard access on file:// pages may be blocked by some browsers.
+          const range = document.createRange();
+          range.selectNodeContents(document.getElementById('source-code'));
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          document.getElementById('copy').textContent = 'Selected — press Cmd+C';
+        }
+      });
+    })();
+</script>
+</body>
+</html>
