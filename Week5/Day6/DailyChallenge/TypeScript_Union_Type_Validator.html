@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Challenge — Union Type Validator (TypeScript)</title>
+<style>
+  :root { color-scheme: light; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; color:#1c293b; background:#f7f8fb; }
+  * {box-sizing:border-box}
+  body { margin:0; }
+  main { max-width:1000px; margin:0 auto; padding:38px 24px 70px; }
+  .eyebrow {letter-spacing:.09em; font-size:12px; text-transform:uppercase; font-weight:700; color:#3e65aa}
+  h1 {margin:8px 0 10px; font-size:clamp(26px,4vw,37px); line-height:1.2}
+  h2 {font-size:20px; margin:0 0 14px}
+  p {line-height:1.65; color:#465569}
+  header {margin-bottom:28px}
+  section {background:#fff; border:1px solid #e3e7ef; border-radius:13px; padding:24px; margin:18px 0}
+  .muted {color:#64748b}
+  .pill {display:inline-block; padding:5px 9px; background:#edf3ff; color:#2857a1; border-radius:20px; font-size:12px; font-weight:700}
+  .actions {display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+  button {background:#1f4ca0; border:1px solid #1f4ca0; color:white; border-radius:8px; padding:10px 14px; font:inherit; cursor:pointer}
+  button.alt {background:#fff; color:#1f4ca0}
+  button:hover {filter:brightness(.95)}
+  ul,ol {line-height:1.8; padding-left:22px; }
+  code {font-family:ui-monospace,Menlo,Consolas,monospace; color:#235596}
+  pre {background:#10151e; color:#e4e8ef; padding:22px; border-radius:10px; overflow-x:auto; font-size:13px; line-height:1.65; tab-size:4}
+  pre code {color:inherit}
+  table {border-collapse:collapse; width:100%; font-size:14px}
+  th,td {border-bottom:1px solid #e9edf4; text-align:left; padding:12px 10px; vertical-align:top}
+  th {color:#64748b; font-size:12px; text-transform:uppercase}
+  .ok {color:#067846; font-weight:700}
+  .no {color:#b42318; font-weight:700}
+  .controls {display:grid; grid-template-columns:minmax(170px,1fr) minmax(190px,1fr); gap:24px; margin:15px 0}
+  select {width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#1e293b; font:inherit}
+  fieldset {border:1px solid #d6dce8; border-radius:9px; padding:12px 14px; display:grid; gap:9px}
+  legend {padding:0 5px; font-weight:600; font-size:14px}
+  label {display:flex; gap:8px; align-items:center; font-size:14px}
+  #liveResult {background:#eff6ff; border:1px solid #cce0ff; padding:15px; border-radius:9px; margin-top:15px; font-family:ui-monospace,Menlo,monospace}
+  footer {font-size:13px; color:#657388; text-align:center; padding-top:15px}
+  @media(max-width:650px) {.controls {grid-template-columns:1fr} section {padding:18px} main {padding:24px 14px 50px} pre {font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">TypeScript · Daily Challenge</div>
+  <h1>Union Type Validator</h1>
+  <p>Use <code>typeof</code>, a <code>for...of</code> loop, and a boolean return value to check whether a value belongs to a list of permitted types.</p>
+  <span class="pill">Standalone exercise · TypeScript + compiled JavaScript</span>
+</header>
+<section>
+  <h2>1. Coding strategy</h2>
+  <ol>
+    <li>Create the required <code>validateUnionType(value: any, allowedTypes: string[]): boolean</code> function.</li>
+    <li>Use <code>typeof value</code> to identify the runtime type, such as <code>"string"</code> or <code>"number"</code>.</li>
+    <li>Loop through every permitted type with <code>for...of</code>.</li>
+    <li>Return <code>true</code> as soon as one type matches; otherwise return <code>false</code>.</li>
+  </ol>
+  <p class="muted">A TypeScript union like <code>string | number</code> is checked at compile time. This exercise builds an additional <em>runtime</em> checker using JavaScript’s <code>typeof</code>.</p>
+</section>
+<section>
+  <h2>2. Complete TypeScript solution</h2>
+  <p>The detailed comments explain the purpose of each part of the function and the test cases.</p>
+  <div class="actions">
+    <button id="downloadTS" type="button">Download TypeScript (.ts)</button>
+    <button class="alt" id="copyTS" type="button">Copy source code</button>
+  </div>
+  <pre><code id="source">/*
+  DAILY CHALLENGE — UNION TYPE VALIDATOR
+  --------------------------------------
+  GOAL
+  Create validateUnionType(value: any, allowedTypes: string[]): boolean.
+  Return true when the runtime type of value is present in allowedTypes.
+
+  STRATEGY
+  1. Use typeof to find the value&#x27;s runtime JavaScript type.
+  2. Loop over the allowed type names using for...of.
+  3. Return true immediately when one type matches.
+  4. If no type matches, return false after the loop finishes.
+
+  We use a loop rather than a complicated condition because the user might
+  provide any number of allowed types, not just two.
+*/
+
+function validateUnionType(value: any, allowedTypes: string[]): boolean {
+    // typeof produces a string: &quot;string&quot;, &quot;number&quot;, &quot;boolean&quot;, &quot;object&quot;, etc.
+    const actualType: string = typeof value;
+
+    // Visit each allowed type until we find a match.
+    for (const allowedType of allowedTypes) {
+        if (actualType === allowedType) {
+            return true; // The value has at least one permitted type.
+        }
+    }
+
+    // None of the permitted types matched.
+    return false;
+}
+
+// DEMONSTRATIONS — values with different types, as the assignment requests.
+console.log(&quot;1. String accepted:&quot;, validateUnionType(&quot;Hello&quot;, [&quot;string&quot;, &quot;number&quot;]));
+// true: &quot;Hello&quot; is a string.
+
+console.log(&quot;2. Number accepted:&quot;, validateUnionType(42, [&quot;string&quot;, &quot;number&quot;]));
+// true: 42 is a number.
+
+console.log(&quot;3. Boolean rejected:&quot;, validateUnionType(true, [&quot;string&quot;, &quot;number&quot;]));
+// false: true is a boolean, not a string or number.
+
+console.log(&quot;4. Object accepted:&quot;, validateUnionType({ name: &quot;John&quot; }, [&quot;object&quot;]));
+// true: plain objects have typeof &quot;object&quot;.
+
+console.log(&quot;5. Array accepted as object:&quot;, validateUnionType([1, 2, 3], [&quot;object&quot;]));
+// true: arrays also have typeof &quot;object&quot;.
+
+console.log(&quot;6. Undefined accepted:&quot;, validateUnionType(undefined, [&quot;undefined&quot;]));
+// true: undefined has typeof &quot;undefined&quot;.
+
+// A real TypeScript union declaration: the variable can be a number or string.
+let studentId: string | number = 123;
+console.log(&quot;7. Typed union variable:&quot;, validateUnionType(studentId, [&quot;string&quot;, &quot;number&quot;]));
+// true: studentId currently holds a number.
+
+// IMPORTANT LANGUAGE DETAIL
+// typeof null === &quot;object&quot; is a historical JavaScript quirk.
+// So validateUnionType(null, [&quot;object&quot;]) also returns true.
+// This beginner exercise intentionally follows the assignment&#x27;s typeof rule.
+</code></pre>
+</section>
+<section>
+  <h2>3. Verified example results</h2>
+  <p>These results are calculated by running <code>validateUnionType()</code> in the browser. They are also printed to the developer console.</p>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Test</th><th>Allowed types</th><th>Result</th></tr></thead>
+      <tbody id="tests"></tbody>
+    </table>
+  </div>
+</section>
+<section>
+  <h2>4. Try changing the allowed types</h2>
+  <div class="controls">
+    <div>
+      <label for="sampleValue" style="margin-bottom:9px;font-weight:600">Sample value</label>
+      <select id="sampleValue">
+        <option value="word">"Hello" — a string</option>
+        <option value="number">42 — a number</option>
+        <option value="boolean">true — a boolean</option>
+        <option value="object">{name: "John"} — an object</option>
+        <option value="array">[1, 2, 3] — an array</option>
+        <option value="empty">null</option>
+        <option value="undefined">undefined</option>
+      </select>
+    </div>
+    <fieldset>
+      <legend>Allowed types</legend>
+      <label><input type="checkbox" name="allowed" value="string" checked> string</label>
+      <label><input type="checkbox" name="allowed" value="number" checked> number</label>
+      <label><input type="checkbox" name="allowed" value="boolean"> boolean</label>
+      <label><input type="checkbox" name="allowed" value="object"> object</label>
+      <label><input type="checkbox" name="allowed" value="undefined"> undefined</label>
+    </fieldset>
+  </div>
+  <button id="checkValue" type="button">Validate type</button>
+  <div id="liveResult" aria-live="polite"></div>
+</section>
+<section>
+  <h2>5. Important detail about <code>typeof</code></h2>
+  <p>Both arrays and <code>null</code> have the result <code>"object"</code> when checked using <code>typeof</code>. This is JavaScript behavior, not a TypeScript error. In this challenge, <code>validateUnionType(null, ["object"])</code> therefore returns <code>true</code>. More specialized type guards are needed to distinguish these cases.</p>
+</section>
+<footer>One independent exercise. Open this file directly in Chrome; no Node.js or TypeScript installation is needed to view it.</footer>
+</main>
+<script>
+// The following is JavaScript compiled from the TypeScript solution above.
+"use strict";
+/*
+  DAILY CHALLENGE — UNION TYPE VALIDATOR
+  --------------------------------------
+  GOAL
+  Create validateUnionType(value: any, allowedTypes: string[]): boolean.
+  Return true when the runtime type of value is present in allowedTypes.
+
+  STRATEGY
+  1. Use typeof to find the value's runtime JavaScript type.
+  2. Loop over the allowed type names using for...of.
+  3. Return true immediately when one type matches.
+  4. If no type matches, return false after the loop finishes.
+
+  We use a loop rather than a complicated condition because the user might
+  provide any number of allowed types, not just two.
+*/
+function validateUnionType(value, allowedTypes) {
+    // typeof produces a string: "string", "number", "boolean", "object", etc.
+    const actualType = typeof value;
+    // Visit each allowed type until we find a match.
+    for (const allowedType of allowedTypes) {
+        if (actualType === allowedType) {
+            return true; // The value has at least one permitted type.
+        }
+    }
+    // None of the permitted types matched.
+    return false;
+}
+// DEMONSTRATIONS — values with different types, as the assignment requests.
+console.log("1. String accepted:", validateUnionType("Hello", ["string", "number"]));
+// true: "Hello" is a string.
+console.log("2. Number accepted:", validateUnionType(42, ["string", "number"]));
+// true: 42 is a number.
+console.log("3. Boolean rejected:", validateUnionType(true, ["string", "number"]));
+// false: true is a boolean, not a string or number.
+console.log("4. Object accepted:", validateUnionType({ name: "John" }, ["object"]));
+// true: plain objects have typeof "object".
+console.log("5. Array accepted as object:", validateUnionType([1, 2, 3], ["object"]));
+// true: arrays also have typeof "object".
+console.log("6. Undefined accepted:", validateUnionType(undefined, ["undefined"]));
+// true: undefined has typeof "undefined".
+// A real TypeScript union declaration: the variable can be a number or string.
+let studentId = 123;
+console.log("7. Typed union variable:", validateUnionType(studentId, ["string", "number"]));
+// true: studentId currently holds a number.
+// IMPORTANT LANGUAGE DETAIL
+// typeof null === "object" is a historical JavaScript quirk.
+// So validateUnionType(null, ["object"]) also returns true.
+// This beginner exercise intentionally follows the assignment's typeof rule.
+
+
+// Browser demo: reuse the same validation function for every example.
+const testCases = [
+    { label: '"Hello"', value: "Hello", allowed: ["string", "number"] },
+    { label: "42", value: 42, allowed: ["string", "number"] },
+    { label: "true", value: true, allowed: ["string", "number"] },
+    { label: '{name: "John"}', value: {name:"John"}, allowed: ["object"] },
+    { label: "[1, 2, 3]", value: [1,2,3], allowed: ["object"] },
+    { label: "undefined", value: undefined, allowed: ["undefined"] },
+];
+const testsBody = document.getElementById("tests");
+for (const test of testCases) {
+  const row = document.createElement("tr");
+  const desc = document.createElement("td");
+  const allowed = document.createElement("td");
+  const result = document.createElement("td");
+  const isValid = validateUnionType(test.value, test.allowed);
+  desc.textContent = test.label;
+  allowed.textContent = test.allowed.join(", ");
+  result.textContent = String(isValid);
+  result.className = isValid ? "ok" : "no";
+  row.append(desc, allowed, result);
+  testsBody.appendChild(row);
+}
+
+// Add a simple interactive example without changing the assignment function.
+const sampleValues = {
+  word:"Hello", number:42, boolean:true,
+  object:{name:"John"}, array:[1,2,3], empty:null, undefined:undefined
+};
+function renderValidation() {
+  const selection = document.getElementById("sampleValue").value;
+  const selectedValue = sampleValues[selection];
+  const allowed = Array.from(document.querySelectorAll('input[name="allowed"]:checked'), input=>input.value);
+  const result = validateUnionType(selectedValue, allowed);
+  const output = document.getElementById("liveResult");
+  output.textContent = 'typeof value = "' + typeof selectedValue + '"  |  valid = ' + result;
+  output.style.borderColor = result ? "#a6dfc1" : "#ffd0ca";
+  output.style.background = result ? "#effbf5" : "#fff4f2";
+}
+document.getElementById("checkValue").addEventListener("click", renderValidation);
+renderValidation();
+
+// The downloaded .ts file comes from the exact commented code visible above.
+const sourceElement = document.getElementById("source");
+document.getElementById("downloadTS").addEventListener("click", () => {
+    const blob = new Blob([sourceElement.textContent], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "TypeScript_Union_Type_Validator.ts";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+document.getElementById("copyTS").addEventListener("click", async () => {
+    const source = sourceElement.textContent;
+    const button = document.getElementById("copyTS");
+    try {
+        await navigator.clipboard.writeText(source);
+        button.textContent = "Copied!";
+        setTimeout(() => button.textContent = "Copy source code", 1600);
+    } catch {
+        button.textContent = "Use Download instead";
+        setTimeout(() => button.textContent = "Copy source code", 1600);
+    }
+});
+</script>
+</body>
+</html>

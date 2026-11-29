@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercise 8 — Switch Statement with Complex Conditions</title>
+<style>
+:root{color-scheme:light;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1b2533;background:#f7f8fb}
+*{box-sizing:border-box}
+body{margin:0;padding:36px 20px}
+main{max-width:860px;margin:auto;background:white;border:1px solid #e5e7ef;border-radius:14px;padding:32px;box-shadow:0 8px 22px rgba(20,30,60,.04)}
+h1{font-size:1.85rem;margin:0 0 10px;letter-spacing:-.03em}
+h2{font-size:1.05rem;margin:30px 0 12px}
+p,li{line-height:1.65}
+.eyebrow{font-size:.79rem;letter-spacing:.08em;text-transform:uppercase;font-weight:750;color:#536178;margin-bottom:10px}
+.muted{font-size:.87rem;color:#627086;margin:5px 0 0}
+pre{white-space:pre;overflow:auto;line-height:1.55;font-size:13px;border-radius:9px;padding:18px;background:#121b2a;color:#e2ebf7;border:1px solid #26334a;tab-size:4}
+.output{background:#eef3fb;color:#22324a;border:1px solid #d9e3f0;min-height:58px}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-size:.84rem;font-weight:650;padding:9px 13px;border:1px solid #445de2;background:white;color:#3149cf;border-radius:7px;cursor:pointer}
+button:hover{background:#eef1ff}
+.demo{border:1px solid #dfe3ed;background:#fcfdff;padding:14px;border-radius:8px}
+label{display:block;font-weight:600;margin-bottom:7px}
+input{font:inherit;padding:10px 12px;border:1px solid #c6ceda;border-radius:7px;width:min(100%,380px)}
+footer{margin-top:26px;border-top:1px solid #e6e9f0;padding-top:16px;font-size:.84rem;color:#59657b}
+code:not(pre code){background:#f1f3f7;border-radius:3px;padding:1px 5px}
+@media(max-width:560px){main{padding:18px}h1{font-size:1.4rem}body{padding:14px}}
+</style></head><body>
+<main>
+<div class="eyebrow">TypeScript · Independent exercise 8 of 9</div>
+<h1>Exercise 8: Switch Statement with Complex Conditions</h1>
+<p>Create getAction(role) using a switch statement to return the appropriate action for different user roles.</p>
+<h2>Strategy and coding choices</h2><ul><li><strong>Switch:</strong> Use separate `case` labels to select behavior for each role.</li><li><strong>Default:</strong> A `default` branch handles unknown values safely.</li><li><strong>String normalization:</strong> `.toLowerCase()` accepts roles with different capitalization.</li></ul>
+
+<h2>Live result</h2>
+<pre id="output" class="output" aria-live="polite"></pre>
+<div class="codehead"><h2>Commented TypeScript source</h2><button id="downloadTs" type="button">Download .ts</button></div>
+<pre><code>// EXERCISE 8 — SWITCH STATEMENT WITH COMPLEX CONDITIONS
+// STRATEGY: Match the role to an action using a switch statement.
+
+function getAction(role: string): string {
+    switch (role.toLowerCase()) {
+        case &quot;admin&quot;:
+        case &quot;administrator&quot;: // Two roles share the same permission.
+            return &quot;Manage users and settings&quot;;
+
+        case &quot;editor&quot;:
+            return &quot;Edit content&quot;;
+
+        case &quot;viewer&quot;:
+            return &quot;View content&quot;;
+
+        case &quot;guest&quot;:
+            return &quot;Limited access&quot;;
+
+        default:
+            return &quot;Invalid role&quot;;
+    }
+}
+
+console.log(getAction(&quot;admin&quot;));   // Manage users and settings
+console.log(getAction(&quot;editor&quot;));  // Edit content
+console.log(getAction(&quot;viewer&quot;));  // View content
+console.log(getAction(&quot;guest&quot;));   // Limited access
+console.log(getAction(&quot;unknown&quot;)); // Invalid role
+</code></pre>
+<footer>TypeScript is compiled to JavaScript before browsers can execute it. This standalone HTML page contains the compiled equivalent; download the original <code>.ts</code> file to study, edit or submit in WebStorm.</footer>
+</main>
+<script>
+// Educational output panel: log to the real console and display it on the page.
+const nativeLog = console.log.bind(console);
+console.log = (...values) => {
+    nativeLog(...values);
+    const rendered = values.map(value => typeof value === "string" ? value : JSON.stringify(value)).join(" ");
+    document.getElementById("output").textContent += rendered + "\n";
+};
+</script>
+<script>
+// Browser-ready JavaScript generated from the TypeScript solution.
+"use strict";
+// EXERCISE 8 — SWITCH STATEMENT WITH COMPLEX CONDITIONS
+// STRATEGY: Match the role to an action using a switch statement.
+function getAction(role) {
+    switch (role.toLowerCase()) {
+        case "admin":
+        case "administrator": // Two roles share the same permission.
+            return "Manage users and settings";
+        case "editor":
+            return "Edit content";
+        case "viewer":
+            return "View content";
+        case "guest":
+            return "Limited access";
+        default:
+            return "Invalid role";
+    }
+}
+console.log(getAction("admin")); // Manage users and settings
+console.log(getAction("editor")); // Edit content
+console.log(getAction("viewer")); // View content
+console.log(getAction("guest")); // Limited access
+console.log(getAction("unknown")); // Invalid role
+
+</script>
+<script>
+const typeScriptSource = "// EXERCISE 8 — SWITCH STATEMENT WITH COMPLEX CONDITIONS\n// STRATEGY: Match the role to an action using a switch statement.\n\nfunction getAction(role: string): string {\n    switch (role.toLowerCase()) {\n        case \"admin\":\n        case \"administrator\": // Two roles share the same permission.\n            return \"Manage users and settings\";\n\n        case \"editor\":\n            return \"Edit content\";\n\n        case \"viewer\":\n            return \"View content\";\n\n        case \"guest\":\n            return \"Limited access\";\n\n        default:\n            return \"Invalid role\";\n    }\n}\n\nconsole.log(getAction(\"admin\"));   // Manage users and settings\nconsole.log(getAction(\"editor\"));  // Edit content\nconsole.log(getAction(\"viewer\"));  // View content\nconsole.log(getAction(\"guest\"));   // Limited access\nconsole.log(getAction(\"unknown\")); // Invalid role\n";
+document.getElementById("downloadTs").addEventListener("click", () => {
+    const file = new Blob([typeScriptSource], {type: "text/plain;charset=utf-8"});
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(file);
+    a.href = url;
+    a.download = "TypeScript_08_Switch_Statement.ts";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</body></html>
