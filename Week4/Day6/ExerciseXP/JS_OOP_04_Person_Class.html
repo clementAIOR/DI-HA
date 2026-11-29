@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exercise 4 — Person Class — JavaScript OOP</title>
+  <style>:root { color-scheme:light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; --ink:#1c2431; --muted:#536071; --line:#dce2eb; --accent:#2a55d4; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:#f4f6fb; }
+main { width:min(900px,calc(100% - 36px)); margin:42px auto; }
+header { border-bottom:1px solid var(--line); margin-bottom:22px; padding-bottom:18px; }
+h1 { font-size:clamp(1.6rem,3vw,2.25rem); margin:10px 0 7px; letter-spacing:-.03em; }
+.kicker { text-transform:uppercase; letter-spacing:.12em; font-size:.72rem; color:var(--accent); font-weight:700; }
+p, li { line-height:1.6; }
+.sub { color:var(--muted); margin:0; }
+section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:16px; }
+h2 { font-size:1.03rem; margin:0 0 10px; }
+pre { background:#111722; color:#edf2ff; padding:18px; border-radius:8px; overflow:auto; tab-size:4; line-height:1.55; white-space:pre; font-size:.84rem; }
+#output { white-space:pre-wrap; min-height:44px; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px; }
+button { background:var(--accent); color:white; border:0; border-radius:8px; padding:10px 15px; font:inherit; cursor:pointer; }
+button.secondary { background:#e9eefb; color:#173b98; }
+button:focus-visible { outline:3px solid #98b2ff; outline-offset:3px; }
+.note { color:var(--muted); font-size:.9rem; }
+footer { color:#606b7b; margin:25px 0; font-size:.85rem; }
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="kicker">JavaScript · Object methods, destructuring & classes</div>
+      <h1>Exercise 4 — Person Class</h1>
+      <p class="sub">typeof class instances · Independent assignment, not combined with other exercises.</p>
+    </header>
+    <section aria-labelledby="strategy-title">
+      <h2 id="strategy-title">Coding strategy — why this approach?</h2>
+      <p>Class instances are JavaScript objects, so `typeof member` is `&quot;object&quot;`. Use `instanceof Person` to check whether an object belongs to the `Person` class.</p>
+    </section>
+    <section aria-labelledby="output-title">
+      <h2 id="output-title">Live console output</h2>
+      <pre id="output" aria-live="polite"></pre>
+      <p class="note">Output is also printed to Chrome DevTools → Console. Refresh to run the exercise again.</p>
+    </section>
+    <section aria-labelledby="source-title">
+      <h2 id="source-title">Complete, explained JavaScript code</h2>
+      <div class="actions">
+        <button id="download" type="button">Download solution.js</button>
+        <button id="copy" type="button" class="secondary">Copy JavaScript</button>
+      </div>
+      <pre><code id="source-code"></code></pre>
+    </section>
+    <footer>Standalone HTML · Works offline · Comments describe the strategy, syntax and expected result.</footer>
+  </main>
+<script>
+    // Browser-only display helper: capture console.log and also show the output on the page.
+    // The exercise solution itself still uses the real console.log API.
+    window.__originalConsoleLog = console.log.bind(console);
+    console.log = (...values) => {
+      window.__originalConsoleLog(...values);
+      const text = values.map(value => {
+        if (typeof value === 'string') return value;
+        try { return JSON.stringify(value); } catch { return String(value); }
+      }).join(' ');
+      document.getElementById('output').textContent += text + '\n';
+    };
+</script>
+<script id="exercise-script">
+// EXERCISE 4 — PERSON CLASS
+// TASK: Predict what 'typeof member' prints.
+// STRATEGY:
+// 1. A class defines how Person instances are constructed.
+// 2. new Person('John') creates an instance object.
+// 3. typeof reports the JavaScript data type of the instance.
+
+class Person {
+    constructor(name) {
+        // 'this' refers to the newly constructed Person instance.
+        this.name = name;
+    }
+}
+
+const member = new Person('John');
+console.log(typeof member);
+// EXPECTED OUTPUT: object
+
+// Bonus explanations (not required by the assignment):
+console.log(member.name);                  // John
+console.log(member instanceof Person);     // true
+
+// 'typeof' says 'object' because a Person instance is an object.
+// 'instanceof Person' specifically checks its class/prototype relationship.
+
+</script>
+<script>
+    (() => {
+      // Restore the original console.log, limiting our output capture to this exercise.
+      console.log = window.__originalConsoleLog;
+      const source = document.getElementById('exercise-script').textContent.trimStart();
+      document.getElementById('source-code').textContent = source;
+      document.getElementById('download').addEventListener('click', () => {
+        const file = new Blob([source], { type:'text/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(file);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'solution.js';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      document.getElementById('copy').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(source);
+          document.getElementById('copy').textContent = 'Copied!';
+        } catch (err) {
+          // Clipboard access on file:// pages may be blocked by some browsers.
+          const range = document.createRange();
+          range.selectNodeContents(document.getElementById('source-code'));
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          document.getElementById('copy').textContent = 'Selected — press Cmd+C';
+        }
+      });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+/* Optional SEGA-style typeface; the heading also has a local fallback. */
+@import url('https://fonts.cdnfonts.com/css/sega-logo-font');
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #f5f7ff;
+    background-color: #6050b1;
+    /* Circuit-inspired pattern drawn in CSS, with no image dependency. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.11' stroke-width='1.7'%3E%3Cpath d='M0 20h27l18 18h39l22-22h22M0 70h15l22-22h27M0 100h30l20-20h38l24-24h16M18 0v12M78 0v20l-8 8M105 128v-21l12-12h11M52 128v-20l13-13'/%3E%3Ccircle cx='64' cy='48' r='3'/%3E%3Ccircle cx='70' cy='28' r='3'/%3E%3Ccircle cx='18' cy='15' r='3'/%3E%3Ccircle cx='65' cy='95' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.topbar {
+    background: #6ade89;
+    color: #26324b;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 20px max(24px, calc((100% - 1120px) / 2));
+    border-bottom: 3px solid #2b3857;
+}
+
+h1 {
+    font-family: 'SEGA LOGO FONT', 'Arial Black', Arial, sans-serif;
+    font-size: clamp(23px, 3vw, 34px);
+    letter-spacing: -1px;
+    margin: 0;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    background: #f0f8f2;
+    border: 2px solid #3e8c66;
+    border-radius: 8px;
+    padding: 0 14px;
+    min-width: 0;
+}
+
+.search-box:focus-within { outline: 3px solid #33436b; }
+
+#search {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    color: #26324b;
+}
+
+main { max-width: 1120px; margin: auto; padding: 42px 20px 50px; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.eyebrow { color: #d0f9dc; font-size: 11px; letter-spacing: 2px; font-weight: bold; margin: 0 0 9px; }
+h2 { font-size: clamp(25px, 3vw, 37px); margin: 0; letter-spacing: -1px; }
+#result-count { margin: 0; color: #e7e3ff; font-size: 14px; }
+
+#robot-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+/* Keep one or two filtered results the same width as the original cards. */
+@media (min-width: 860px) {
+    #robot-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.robot-card {
+    color: #23334a;
+    background-color: #63cbd1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M11 1h22l10 18-10 18H11L1 19zM11 26h22l10 18M1 44l10-18' fill='none' stroke='%232d6982' stroke-opacity='.14' stroke-width='1.4'/%3E%3C/svg%3E");
+    border: 1px solid #89e7e5;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 0 #42358a;
+    transition: transform .18s ease, box-shadow .18s ease;
+    min-width: 0;
+}
+
+.robot-card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 #42358a; }
+.robot-portrait { position: relative; aspect-ratio: 1; background: #2e374f; border-radius: 50%; overflow: hidden; display: grid; place-items: center; max-width: 245px; margin: 0 auto 18px; }
+.robot-portrait img { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; background: #2e374f; }
+.robot-fallback { font-size: clamp(66px, 12vw, 110px); }
+.robot-id { font: bold 11px monospace; letter-spacing: 1px; color: #205368; margin: 0 0 7px; }
+.robot-card h3 { font-size: 22px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.robot-username { margin: 0 0 12px; font-size: 13px; color: #244c62; }
+.robot-email { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+#empty-message { padding: 30px 20px; border: 1px dashed #b9acec; border-radius: 12px; text-align: center; }
+footer { text-align: center; font: 11px monospace; letter-spacing: 1.5px; color: #e4ddff; padding: 12px 20px 30px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+    .topbar { flex-direction: column; align-items: stretch; gap: 15px; padding: 18px 20px; }
+    main { padding-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .robot-card { transition: none; }
+}
