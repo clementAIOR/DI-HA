@@ -1,20 +1,42 @@
-RoboFriends — Week 5, Day 3, ExerciseXP
+Week 5 / Day 3 / Exercise XP — TIC-TAC-TOE
+===========================================
 
-Files:
-- index.html: unchanged from your GitHub repository
-- style.css: unchanged from your GitHub repository
-- script.js: new JavaScript solution
+SUBMISSION FILES
+- index.html : game page (3x3 board of clickable divs with IDs)
+- style.css  : responsive styling
+- script.js  : working game logic, commented explanations and AI
 
-Local test:
-1. Double-click index.html in this folder.
-2. Ten robot cards should appear.
-3. Type 'Leanne', 'LEANNE', or 'cle' in the search box: results filter immediately.
-4. Type something not in a name: an empty-state message appears.
-5. Clear the field: all ten cards return.
-6. Robot images load from robohash.org. If the network is unavailable, a robot emoji appears instead.
+HOW TO RUN
+Open index.html in Chrome. All files must be in the same folder.
+No server, frameworks, external images, npm or other dependencies required.
 
-GitHub update:
-Repository: https://github.com/clementAIOR/DI-HA
-Path: Week5/Day3/ExerciseXP/script.js
-Replace the empty file's contents with the supplied script.js and commit the change.
-No change is required to the existing index.html or style.css.
+HOW TO PLAY
+1. Choose X or O. X always goes first; if you choose O, the computer begins.
+2. Choose Easy or Hard difficulty.
+3. Click an empty square (or focus it and press Enter/Space).
+4. The status updates after each turn and announces wins and draws.
+5. Use Restart game to begin a new game with your selected settings.
+
+ASSIGNMENT CHECKLIST
+[x] Nine clickable DOM divs with IDs (cell-0 ... cell-8)
+[x] 3x3 grid, X/O selection, restart
+[x] Easy AI: random valid move
+[x] Hard AI: minimax with blocking, winning, and tie strategies
+[x] All eight win combinations in winCombos
+[x] reduce() used for win detection and evaluation
+[x] Array destructuring [a, b, c]
+[x] Arrow functions and DOM event listeners
+[x] Explanations of strategy and coding choices
+
+CODE NOTES
+- winCombos holds every possible three-in-a-row combination.
+- findWinningLine uses reduce() and destructuring to find a winner.
+- Hard AI simulates moves via recursion then undoes them.
+- Easy AI picks a random available square with Math.random().
+- clearTimeout prevents pending AI moves from firing after restart.
+- textContent avoids inserting HTML into the document.
+
+IMPORTANT FOR SUBMISSION
+An old GitHub URL containing a fixed commit SHA remains pinned to old
+RoboFriends content. Submit the new branch URL or the main-branch URL
+after merging the pull request.
