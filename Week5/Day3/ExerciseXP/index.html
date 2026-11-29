@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoboFriends | Robot Search</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <h1>ROBOFRIENDS</h1>
+        <div class="search-box">
+            <label class="sr-only" for="search">Search robots by name</label>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+            <input type="search" id="search" placeholder="Search robots by name..." autocomplete="off">
+        </div>
+    </header>
+    <main>
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SYSTEM ONLINE / DIRECTORY 01</p>
+                <h2>Meet your robot friends.</h2>
+            </div>
+            <p id="result-count" aria-live="polite"></p>
+        </div>
+        <!-- JavaScript generates all robot cards here. -->
+        <section id="robot-container" aria-label="Robot directory"></section>
+        <p id="empty-message" hidden>No robots found. Try another name.</p>
+    </main>
+    <footer>ROBOFRIENDS / JAVASCRIPT MINI PROJECT</footer>
+</body>
+</html>
