@@ -1,86 +1,230 @@
-// Week 5, Day 3 — Exercise XP: RoboFriends
-// Robot data (standard 10-user RoboFriends dataset).
-const robots = [
-  { id: 1, name: "Leanne Graham", username: "Bret", email: "Sincere@april.biz", image: "https://robohash.org/1?size=240x240" },
-  { id: 2, name: "Ervin Howell", username: "Antonette", email: "Shanna@melissa.tv", image: "https://robohash.org/2?size=240x240" },
-  { id: 3, name: "Clementine Bauch", username: "Samantha", email: "Nathan@yesenia.net", image: "https://robohash.org/3?size=240x240" },
-  { id: 4, name: "Patricia Lebsack", username: "Karianne", email: "Julianne.OConner@kory.org", image: "https://robohash.org/4?size=240x240" },
-  { id: 5, name: "Chelsey Dietrich", username: "Kamren", email: "Lucio_Hettinger@annie.ca", image: "https://robohash.org/5?size=240x240" },
-  { id: 6, name: "Mrs. Dennis Schulist", username: "Leopoldo_Corkery", email: "Karley_Dach@jasper.info", image: "https://robohash.org/6?size=240x240" },
-  { id: 7, name: "Kurtis Weissnat", username: "Elwyn.Skiles", email: "Telly.Hoeger@billy.biz", image: "https://robohash.org/7?size=240x240" },
-  { id: 8, name: "Nicholas Runolfsdottir V", username: "Maxime_Nienow", email: "Sherwood@rosamond.me", image: "https://robohash.org/8?size=240x240" },
-  { id: 9, name: "Glenna Reichert", username: "Delphine", email: "Chaim_McDermott@dana.io", image: "https://robohash.org/9?size=240x240" },
-  { id: 10, name: "Clementina DuBuque", username: "Moriah.Stanton", email: "Rey.Padberg@karina.biz", image: "https://robohash.org/10?size=240x240" }
+"use strict";
+
+/*
+  WEEK 5 / DAY 3 — TIC-TAC-TOE
+  ============================================================
+  OUR STRATEGY
+  1. Store the board as an array containing nine values (null, "X", or "O").
+  2. Use DOM event listeners to let the human click one of nine cells.
+  3. After EVERY move, check the eight winning combinations using reduce().
+  4. Easy AI chooses a random empty cell.
+  5. Hard AI uses minimax: it looks ahead, blocks threats and takes wins.
+  6. Re-render the DOM after each move; restart clears the board and timer.
+
+  CHAPTER CONCEPTS
+  - Array destructuring: [a, b, c] identifies positions in each win combo.
+  - reduce(): checks the winning combinations and evaluates AI moves.
+  - Arrow functions: short callbacks/functions throughout the exercise.
+  - DOM manipulation: textContent, classList, and addEventListener.
+*/
+
+// All eight winning lines on a 3x3 board (3 rows, 3 columns, 2 diagonals).
+const winCombos = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6]
 ];
 
-// The HTML already contains these elements.
-const searchInput = document.getElementById("search");
-const robotContainer = document.getElementById("robot-container");
-const resultCount = document.getElementById("result-count");
-const emptyMessage = document.getElementById("empty-message");
+const cells = [...document.querySelectorAll(".cell")];
+const statusText = document.getElementById("status");
+const turnIndicator = document.getElementById("turn-indicator");
+const restartButton = document.getElementById("restart");
+const symbolButtons = [...document.querySelectorAll("[data-symbol]")];
+const difficultyButtons = [...document.querySelectorAll("[data-difficulty]")];
 
-// Turn each robot object into a card and display the cards.
-const displayRobots = (robotList) => {
-  robotContainer.replaceChildren(); // Clear the old search results.
+let board = Array(9).fill(null);
+let humanSymbol = "X";
+let computerSymbol = "O";
+let difficulty = "easy";
+let gameOver = false;
+let computerThinking = false;
+let computerTimer = null;
+let winningLine = null;
 
-  const cards = robotList.map(({ id, name, username, email, image }) => {
-    // Object destructuring extracts the five properties above.
-    const card = document.createElement("article");
-    card.className = "robot-card";
+// Why reduce()? It examines all 8 combinations and keeps the first winning line.
+// Why [a, b, c]? Array destructuring names the 3 positions of each line.
+const findWinningLine = (position) => winCombos.reduce((found, [a, b, c]) => {
+  if (found !== null) return found;
+  if (position[a] !== null && position[a] === position[b] && position[b] === position[c]) {
+    return [a, b, c];
+  }
+  return null;
+}, null);
 
-    const portrait = document.createElement("div");
-    portrait.className = "robot-portrait";
+// map + filter make a list of indexes that are still playable.
+const emptyCells = (position) => position
+  .map((value, index) => value === null ? index : null)
+  .filter((index) => index !== null);
 
-    const robotImage = document.createElement("img");
-    robotImage.alt = `Portrait of ${name}`;
-    robotImage.loading = "lazy";
+const isDraw = (position) => !findWinningLine(position) && emptyCells(position).length === 0;
 
-    // A placeholder appears if the external image cannot be loaded.
-    const fallback = document.createElement("span");
-    fallback.className = "robot-fallback";
-    fallback.textContent = "🤖";
-    fallback.setAttribute("aria-hidden", "true");
-    fallback.hidden = true;
+// Put important squares first, so hard mode favors the center/corners in ties.
+const priority = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+const orderedMoves = (position) => priority.filter((index) => position[index] === null);
 
-    robotImage.addEventListener("error", () => {
-      robotImage.hidden = true;
-      fallback.hidden = false;
-    }, { once: true });
-    robotImage.src = image;
-    portrait.append(robotImage, fallback);
+/*
+  MINIMAX (HARD MODE)
+  A good AI move maximizes its score; a human move minimizes that score.
+  - AI win: +10 minus depth (winning sooner is better)
+  - Human win: -10 plus depth (losing later is less bad)
+  - Draw: 0
 
-    const idLabel = document.createElement("p");
-    idLabel.className = "robot-id";
-    idLabel.textContent = `ROBOT #${String(id).padStart(2, "0")}`;
+  We temporarily put a symbol in the board, recursively score that future
+  position, and UNDO the move. This is called backtracking.
+*/
+const minimax = (position, currentSymbol, depth) => {
+  const line = findWinningLine(position);
+  if (line) {
+    return position[line[0]] === computerSymbol ? 10 - depth : depth - 10;
+  }
+  if (emptyCells(position).length === 0) return 0;
 
-    const title = document.createElement("h3");
-    title.textContent = name;
+  const maximizing = currentSymbol === computerSymbol;
+  const nextSymbol = maximizing ? humanSymbol : computerSymbol;
+  const start = maximizing ? -Infinity : Infinity;
 
-    const handle = document.createElement("p");
-    handle.className = "robot-username";
-    handle.textContent = `@${username}`;
-
-    const contact = document.createElement("p");
-    contact.className = "robot-email";
-    contact.textContent = email;
-
-    card.append(portrait, idLabel, title, handle, contact);
-    return card;
-  });
-
-  cards.forEach((card) => robotContainer.appendChild(card));
-  resultCount.textContent = `${robotList.length} of ${robots.length} robots`;
-  emptyMessage.hidden = robotList.length !== 0;
+  // reduce() combines the scores of every possible next move into the best one.
+  return orderedMoves(position).reduce((best, index) => {
+    position[index] = currentSymbol;
+    const score = minimax(position, nextSymbol, depth + 1);
+    position[index] = null; // Undo before exploring the next possibility.
+    return maximizing ? Math.max(best, score) : Math.min(best, score);
+  }, start);
 };
 
-// Search for robots by name, case-insensitively, as the user types.
-searchInput.addEventListener("input", (event) => {
-  const searchTerm = event.target.value.trim().toLowerCase();
-  const filteredRobots = robots.filter(({ name }) =>
-    name.toLowerCase().includes(searchTerm)
-  );
-  displayRobots(filteredRobots);
+const chooseHardMove = () => {
+  let bestMove = null;
+  let bestScore = -Infinity;
+
+  orderedMoves(board).forEach((index) => {
+    board[index] = computerSymbol;
+    const score = minimax(board, humanSymbol, 1);
+    board[index] = null;
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = index;
+    }
+  });
+  return bestMove;
+};
+
+// Easy mode has no strategy: any free square has equal chance.
+const chooseEasyMove = () => {
+  const available = emptyCells(board);
+  return available[Math.floor(Math.random() * available.length)] ?? null;
+};
+
+const render = () => {
+  cells.forEach((cell, index) => {
+    const symbol = board[index];
+    cell.textContent = symbol ?? ""; // Safer than injecting HTML.
+    cell.classList.toggle("x", symbol === "X");
+    cell.classList.toggle("o", symbol === "O");
+    cell.classList.toggle("winning", winningLine?.includes(index) ?? false);
+    const row = Math.floor(index / 3) + 1;
+    const col = index % 3 + 1;
+    cell.setAttribute("aria-label", `Row ${row}, column ${col}, ${symbol ?? "empty"}`);
+    cell.setAttribute("aria-disabled", String(symbol !== null || gameOver || computerThinking));
+    cell.tabIndex = (symbol === null && !gameOver && !computerThinking) ? 0 : -1;
+  });
+};
+
+const finishIfGameOver = () => {
+  winningLine = findWinningLine(board);
+  if (winningLine) {
+    gameOver = true;
+    const winner = board[winningLine[0]];
+    statusText.textContent = winner === humanSymbol ? "You win! Great job." : "Computer wins. Try again!";
+    turnIndicator.textContent = "GAME OVER";
+    render();
+    return true;
+  }
+  if (isDraw(board)) {
+    gameOver = true;
+    statusText.textContent = "It's a draw! Nobody wins this round.";
+    turnIndicator.textContent = "DRAW";
+    render();
+    return true;
+  }
+  return false;
+};
+
+const computerMove = () => {
+  computerTimer = null;
+  if (gameOver) return;
+  const index = difficulty === "hard" ? chooseHardMove() : chooseEasyMove();
+  if (index === null) return;
+  board[index] = computerSymbol;
+  computerThinking = false;
+  if (!finishIfGameOver()) {
+    statusText.textContent = `Your turn — place ${humanSymbol}.`;
+    turnIndicator.textContent = "YOU";
+    render();
+  }
+};
+
+const queueComputerMove = () => {
+  computerThinking = true; // Stops the player clicking while the AI thinks.
+  statusText.textContent = `Computer's turn — placing ${computerSymbol}…`;
+  turnIndicator.textContent = "AI";
+  render();
+  computerTimer = setTimeout(computerMove, 280);
+};
+
+const humanMove = (index) => {
+  // Guard clauses prevent overwriting squares or moving after the game ends.
+  if (gameOver || computerThinking || board[index] !== null) return;
+  board[index] = humanSymbol;
+  if (!finishIfGameOver()) queueComputerMove();
+};
+
+const restartGame = () => {
+  // Clear pending AI move so restarting cannot affect the new round.
+  if (computerTimer !== null) clearTimeout(computerTimer);
+  computerTimer = null;
+  board = Array(9).fill(null);
+  winningLine = null;
+  gameOver = false;
+  computerThinking = false;
+  statusText.textContent = `Your turn — place ${humanSymbol}.`;
+  turnIndicator.textContent = "YOU";
+  render();
+  // X always goes first in Tic-Tac-Toe.
+  if (computerSymbol === "X") queueComputerMove();
+};
+
+// DOM: click or Enter/Space triggers the exact same handler.
+cells.forEach((cell, index) => {
+  cell.addEventListener("click", () => humanMove(index));
+  cell.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      humanMove(index);
+    }
+  });
 });
 
-// Display the complete robot directory when the page first loads.
-displayRobots(robots);
+// Choosing a symbol / difficulty starts a fresh game and updates button styling.
+symbolButtons.forEach((button) => button.addEventListener("click", () => {
+  humanSymbol = button.dataset.symbol;
+  computerSymbol = humanSymbol === "X" ? "O" : "X";
+  symbolButtons.forEach((item) => {
+    const selected = item === button;
+    item.classList.toggle("active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+  restartGame();
+}));
+
+difficultyButtons.forEach((button) => button.addEventListener("click", () => {
+  difficulty = button.dataset.difficulty;
+  difficultyButtons.forEach((item) => {
+    const selected = item === button;
+    item.classList.toggle("active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+  restartGame();
+}));
+
+restartButton.addEventListener("click", restartGame);
+restartGame(); // Initialize on page load.

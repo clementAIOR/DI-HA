@@ -1,33 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RoboFriends | Robot Search</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe | Week 5 Day 3 Exercise XP</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- defer waits until the HTML has been parsed. -->
+  <script src="script.js" defer></script>
 </head>
 <body>
-    <header class="topbar">
-        <h1>ROBOFRIENDS</h1>
-        <div class="search-box">
-            <label class="sr-only" for="search">Search robots by name</label>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
-            <input type="search" id="search" placeholder="Search robots by name..." autocomplete="off">
-        </div>
+  <main class="game" aria-labelledby="page-title">
+    <header class="intro">
+      <p class="eyebrow">WEEK 5 / DAY 3 / EXERCISE XP</p>
+      <h1 id="page-title">Tic-Tac-Toe<span class="period">.</span></h1>
+      <p class="subheading">Play against the computer. Pick your symbol and level.</p>
     </header>
-    <main>
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">SYSTEM ONLINE / DIRECTORY 01</p>
-                <h2>Meet your robot friends.</h2>
-            </div>
-            <p id="result-count" aria-live="polite"></p>
+
+    <section class="options" aria-label="Game settings">
+      <div class="option-group">
+        <p class="option-label" id="symbol-label">Your symbol</p>
+        <div class="buttons" role="group" aria-labelledby="symbol-label">
+          <button type="button" class="choice active" data-symbol="X" aria-pressed="true">X</button>
+          <button type="button" class="choice" data-symbol="O" aria-pressed="false">O</button>
         </div>
-        <!-- JavaScript generates all robot cards here. -->
-        <section id="robot-container" aria-label="Robot directory"></section>
-        <p id="empty-message" hidden>No robots found. Try another name.</p>
-    </main>
-    <footer>ROBOFRIENDS / JAVASCRIPT MINI PROJECT</footer>
+      </div>
+      <div class="option-group">
+        <p class="option-label" id="difficulty-label">Difficulty</p>
+        <div class="buttons" role="group" aria-labelledby="difficulty-label">
+          <button type="button" class="choice active" data-difficulty="easy" aria-pressed="true">Easy</button>
+          <button type="button" class="choice" data-difficulty="hard" aria-pressed="false">Hard</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="play-area" aria-label="Tic-Tac-Toe game">
+      <div class="status-row">
+        <p id="status" role="status" aria-live="polite">Your turn — place an X.</p>
+        <span id="turn-indicator" class="turn-tag">YOU</span>
+      </div>
+
+      <!-- Nine clickable divs with IDs, as required by the exercise. -->
+      <!-- role=button and tabindex also allow keyboard play. -->
+      <div id="board" class="board" role="group" aria-label="Nine-square Tic-Tac-Toe board">
+        <div class="cell" id="cell-0" data-index="0" role="button" tabindex="0" aria-label="Row 1, column 1, empty"></div>
+        <div class="cell" id="cell-1" data-index="1" role="button" tabindex="0" aria-label="Row 1, column 2, empty"></div>
+        <div class="cell" id="cell-2" data-index="2" role="button" tabindex="0" aria-label="Row 1, column 3, empty"></div>
+        <div class="cell" id="cell-3" data-index="3" role="button" tabindex="0" aria-label="Row 2, column 1, empty"></div>
+        <div class="cell" id="cell-4" data-index="4" role="button" tabindex="0" aria-label="Row 2, column 2, empty"></div>
+        <div class="cell" id="cell-5" data-index="5" role="button" tabindex="0" aria-label="Row 2, column 3, empty"></div>
+        <div class="cell" id="cell-6" data-index="6" role="button" tabindex="0" aria-label="Row 3, column 1, empty"></div>
+        <div class="cell" id="cell-7" data-index="7" role="button" tabindex="0" aria-label="Row 3, column 2, empty"></div>
+        <div class="cell" id="cell-8" data-index="8" role="button" tabindex="0" aria-label="Row 3, column 3, empty"></div>
+      </div>
+
+      <div class="footer-actions">
+        <button id="restart" type="button" class="restart">↻ &nbsp; Restart game</button>
+        <p class="explanation">X always starts · Hard mode uses a blocking, unbeatable AI</p>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
